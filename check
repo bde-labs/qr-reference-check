@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+python3 -B -m unittest discover -s tests
+python3 -B - <<'PY'
+import os
+import sys
+
+for root, directories, files in os.walk('.', followlinks=False):
+    directories[:] = [
+        name for name in directories
+        if not (name == '.git' and not os.path.islink(os.path.join(root, name)))
+    ]
+    for name in directories + files:
+        path = os.path.join(root, name)
+        if os.path.islink(path) or name == '__pycache__' or name.endswith('.pyc'):
+            print('Invalid project entry:', path, file=sys.stderr)
+            sys.exit(1)
+    for name in files:
+        path = os.path.join(root, name)
+        with open(path, 'rb') as source:
+            data = source.read()
+        if b'\0' in data:
+            print('NUL byte:', path, file=sys.stderr)
+            sys.exit(1)
+        try:
+            data.decode('utf-8')
+        except UnicodeDecodeError:
+            print('Invalid UTF-8:', path, file=sys.stderr)
+            sys.exit(1)
+PY

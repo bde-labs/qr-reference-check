@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qr-reference-check"
+version = "0.1.0"
+description = "Check one saved Swiss QR reference with modulo 10 recursive."
+requires-python = ">=3.9"
+license = "MIT"
+keywords = ["swiss", "qr-bill", "qr-reference", "modulo-10", "check-digit", "payment"]
+
+[project.scripts]
+qr-reference-check = "qr_reference_check.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bde-labs/qr-reference-check"
+Issues = "https://github.com/bde-labs/qr-reference-check/issues"
+
+[tool.setuptools]
+packages = ["qr_reference_check"]
